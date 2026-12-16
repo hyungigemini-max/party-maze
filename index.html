@@ -29,7 +29,7 @@
       display: flex;
       flex-direction: column;
       justify-content: center;
-      padding: 12px;
+      padding: 10px;
     }
     .card {
       background: #1e293b;
@@ -116,18 +116,18 @@
       justify-content: space-between;
       align-items: center;
       background: #1e293b;
-      padding: 10px 14px;
+      padding: 8px 14px;
       border-radius: 14px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       border: 1px solid #334155;
     }
     .player-badge {
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 600;
       color: #e2e8f0;
     }
     .timer-box {
-      font-size: 1.3rem;
+      font-size: 1.25rem;
       font-weight: 800;
       color: #38bdf8;
       font-variant-numeric: tabular-nums;
@@ -138,7 +138,7 @@
       align-items: center;
       background: #020617;
       border-radius: 14px;
-      padding: 6px;
+      padding: 5px;
       border: 2px solid #334155;
       touch-action: none;
     }
@@ -149,9 +149,9 @@
     }
     .guide-hint {
       text-align: center;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: #94a3b8;
-      margin: 8px 0 6px;
+      margin: 6px 0 4px;
     }
 
     /* 방향키 패드 */
@@ -160,14 +160,14 @@
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
       max-width: 240px;
-      margin: 4px auto 0;
+      margin: 2px auto 0;
     }
     .dpad-btn {
       background: #1e293b;
       border: 1px solid #475569;
       color: #f8fafc;
       font-size: 1.4rem;
-      height: 52px;
+      height: 50px;
       border-radius: 14px;
       display: flex;
       align-items: center;
@@ -230,7 +230,7 @@
   <!-- 1. 입장 대기 화면 -->
   <div id="lobbyScreen" class="card">
     <h1 id="gameTitle">🎄 송년회 미로 탈출 🎁</h1>
-    <p class="subtitle">수많은 갈림길을 뚫고 황금 선물(🎁)에 도착하세요!<br>사회자가 알려주는 <b>시작 암호</b>를 입력하면 출발합니다.</p>
+    <p class="subtitle">초대형 미로의 수많은 함정을 뚫고 황금 선물(🎁)에 도착하세요!<br>사회자가 알려주는 <b>시작 암호</b>를 입력하면 출발합니다.</p>
     
     <div class="form-group">
       <label for="deptInput">부서명</label>
@@ -260,7 +260,7 @@
       <canvas id="mazeCanvas"></canvas>
     </div>
 
-    <div class="guide-hint">갈림길 주의! 화면을 스와이프하거나 방향키를 누르세요</div>
+    <div class="guide-hint">갈림길 주의! 화면을 스와이프하거나 방향키를 꾹 누르세요</div>
 
     <div class="dpad">
       <div></div>
@@ -296,8 +296,8 @@
   // ==========================================
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby3b1nU4au4dGboN0eEe3yUO0emQRGSKvV4KUx6ryciEPRd-MMItS9yCzlrXtsH2pMLNw/exec";
   const START_PASSWORD = "2026"; // 사회자가 현장에서 외쳐줄 시작 암호
-  const MAZE_SIZE = 29;          // 미로 크기 (반드시 홀수)
-  const MAZE_SEED = 20261231;    // 미로 패턴 시드 (숫자를 바꾸면 새로운 미로가 생성됨)
+  const MAZE_SIZE = 43;          // 미로 크기 50% 상향 (29 -> 43, 반드시 홀수 유지)
+  const MAZE_SEED = 20261224;    // 미로 패턴 시드 (숫자를 바꾸면 새로운 미로가 생성됨)
   // ==========================================
 
   // 고정 시드 난수 생성기 (모든 참가자 공정성 보장)
@@ -310,8 +310,8 @@
     };
   }
 
-  // 갈림길과 막다른 함정이 많은 고난도 미로 생성 (Growing Tree: 30% 최신 + 70% 무작위 분기)
-  function generateTrickyMaze(size, seed) {
+  // 초고난도 분기형 미로 생성 (Growing Tree: 15% 직진 + 85% 무작위 분기)
+  function generateHardMaze(size, seed) {
     const rand = mulberry32(seed);
     const grid = Array.from({ length: size }, () => Array(size).fill(1));
     const active = [[1, 1]];
@@ -320,8 +320,8 @@
     const dirs = [[-2, 0], [2, 0], [0, -2], [0, 2]];
 
     while (active.length > 0) {
-      // 70% 확률로 기존 경로 중간에서 새 가지를 뻗어 3~4갈래 교차로와 함정 길을 대량 생성
-      const idx = rand() < 0.30 ? active.length - 1 : Math.floor(rand() * active.length);
+      // 85% 확률로 기존 경로 중간에서 새 가지를 뻗어 잦은 교차로와 함정 길을 대량 생성
+      const idx = rand() < 0.15 ? active.length - 1 : Math.floor(rand() * active.length);
       const [r, c] = active[idx];
 
       const neighbors = [];
@@ -346,7 +346,7 @@
     return grid;
   }
 
-  const MAZE = generateTrickyMaze(MAZE_SIZE, MAZE_SEED);
+  const MAZE = generateHardMaze(MAZE_SIZE, MAZE_SEED);
   const ROWS = MAZE.length;
   const COLS = MAZE[0].length;
   let player = { r: 1, c: 1 };
@@ -364,10 +364,10 @@
   const errorMsg = document.getElementById("errorMsg");
   const canvas = document.getElementById("mazeCanvas");
   const ctx = canvas.getContext("2d");
-  let cellSize = 12;
+  let cellSize = 9;
 
   // 이미 완료한 기기인지 확인 (중복 참여 방지)
-  const savedRecord = localStorage.getItem("party_maze_2026_v3_done");
+  const savedRecord = localStorage.getItem("party_maze_2026_v4_done");
   if (savedRecord) {
     const parsed = JSON.parse(savedRecord);
     userDept = parsed.dept;
@@ -380,7 +380,7 @@
   function handleSecretReset() {
     titleTapCount++;
     if (titleTapCount >= 5) {
-      localStorage.removeItem("party_maze_2026_v3_done");
+      localStorage.removeItem("party_maze_2026_v4_done");
       alert("테스트용 기록이 초기화되었습니다. 페이지를 새로고침합니다.");
       location.reload();
     }
@@ -415,7 +415,7 @@
     document.getElementById("hudPlayer").textContent = `${userDept} · ${userName}`;
 
     // 고해상도(Retina) 캔버스 설정
-    const maxWidth = Math.min(window.innerWidth - 40, 420);
+    const maxWidth = Math.min(window.innerWidth - 34, 430);
     cellSize = Math.floor(maxWidth / COLS);
     const displaySize = cellSize * COLS;
     const dpr = window.devicePixelRatio || 1;
@@ -447,33 +447,33 @@
           ctx.fillStyle = "#334155";
           ctx.fillRect(c * cellSize, r * cellSize, cellSize, cellSize);
         } else {
-          ctx.fillStyle = "#0b1120";
+          ctx.fillStyle = "#090d16";
           ctx.fillRect(c * cellSize, r * cellSize, cellSize, cellSize);
         }
       }
     }
 
-    // 도착점 하이라이트 (황금 원 + 선물)
+    // 도착점 하이라이트 (황금 발광 원 + 선물)
     const gx = goal.c * cellSize + cellSize / 2;
     const gy = goal.r * cellSize + cellSize / 2;
     ctx.beginPath();
-    ctx.arc(gx, gy, cellSize * 0.72, 0, Math.PI * 2);
-    ctx.fillStyle = "rgba(251, 191, 36, 0.35)";
+    ctx.arc(gx, gy, cellSize * 0.9, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(251, 191, 36, 0.45)";
     ctx.fill();
 
     // 플레이어 하이라이트 (선명한 빨강 원 + 노란 테두리)
     const px = player.c * cellSize + cellSize / 2;
     const py = player.r * cellSize + cellSize / 2;
     ctx.beginPath();
-    ctx.arc(px, py, cellSize * 0.72, 0, Math.PI * 2);
-    ctx.fillStyle = "rgba(239, 68, 68, 0.5)";
+    ctx.arc(px, py, cellSize * 0.95, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(239, 68, 68, 0.65)";
     ctx.fill();
     ctx.lineWidth = 1.5;
     ctx.strokeStyle = "#fde047";
     ctx.stroke();
 
-    // 이모지
-    ctx.font = `${Math.floor(cellSize * 0.95)}px sans-serif`;
+    // 이모지 (작은 셀에서도 잘 보이도록 셀보다 약간 크게 렌더링)
+    ctx.font = `${Math.max(10, Math.floor(cellSize * 1.15))}px sans-serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText("🎁", gx, gy + 1);
@@ -506,7 +506,7 @@
     clearInterval(timerInterval);
     const finalElapsed = ((performance.now() - startTime) / 1000).toFixed(2);
 
-    localStorage.setItem("party_maze_2026_v3_done", JSON.stringify({
+    localStorage.setItem("party_maze_2026_v4_done", JSON.stringify({
       dept: userDept,
       name: userName,
       elapsed: finalElapsed
@@ -581,7 +581,7 @@
 
   document.getElementById("refreshRankBtn").addEventListener("click", loadRankings);
 
-  // 방향키 터치
+  // 방향키 터치 (43x43 대형 맵에 맞춰 연사 속도 상향: 50ms)
   let holdTimer = null;
   let repeatTimer = null;
 
@@ -594,8 +594,8 @@
       clearTimeout(holdTimer);
       clearInterval(repeatTimer);
       holdTimer = setTimeout(() => {
-        repeatTimer = setInterval(() => movePlayer(dir), 65);
-      }, 150);
+        repeatTimer = setInterval(() => movePlayer(dir), 50);
+      }, 130);
     };
     const stopMove = () => {
       btn.classList.remove("pressed");
@@ -611,10 +611,10 @@
     btn.addEventListener("mouseleave", stopMove);
   });
 
-  // 캔버스 연속 스와이프 조작
+  // 캔버스 연속 스와이프 조작 (43x43 대형 맵에 맞춰 감도 상향: 14px)
   let touchStartX = 0;
   let touchStartY = 0;
-  const SWIPE_THRESHOLD = 18;
+  const SWIPE_THRESHOLD = 14;
 
   canvas.addEventListener("touchstart", (e) => {
     e.preventDefault();
