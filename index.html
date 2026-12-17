@@ -403,7 +403,7 @@
   // [사회자 설정 영역]
   // ==========================================
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby3b1nU4au4dGboN0eEe3yUO0emQRGSKvV4KUx6ryciEPRd-MMItS9yCzlrXtsH2pMLNw/exec";
-  const START_PASSWORD = "2026"; // 사회자가 현장에서 외쳐줄 시작 암호
+  const START_PASSWORD = "1981"; // 사회자가 현장에서 외쳐줄 시작 암호
   const MAZE_SIZE = 43;          // 미로 크기 (반드시 홀수)
   const MAZE_SEED = 20261224;    // 미로 패턴 시드
   // ==========================================
@@ -566,31 +566,44 @@
       }
     }
 
-    // 도착점 (길을 가리지 않는 컴팩트한 발광 + 선물)
+    // 도착점 (선명한 발광 후광 + 선물)
     const gx = goal.c * cellSize + cellSize / 2;
     const gy = goal.r * cellSize + cellSize / 2;
     ctx.save();
-    ctx.shadowColor = "rgba(251, 191, 36, 0.8)";
-    ctx.shadowBlur = 5;
-    ctx.font = `${Math.max(10, Math.floor(cellSize * 1.15))}px sans-serif`;
+    ctx.beginPath();
+    ctx.arc(gx, gy, cellSize * 0.8, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(251, 191, 36, 0.35)";
+    ctx.fill();
+    ctx.shadowColor = "rgba(251, 191, 36, 1)";
+    ctx.shadowBlur = 10;
+    ctx.font = `${Math.max(10, Math.floor(cellSize * 1.2))}px sans-serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText("🎁", gx, gy + 1);
     ctx.restore();
 
-    // 플레이어 (을랑이 형태만 또렷하게 보이도록 최소 발광 효과 적용)
+    // 플레이어 (길은 가리지 않으면서 잘 보이는 2배 발광 효과)
     const px = player.c * cellSize + cellSize / 2;
     const py = player.r * cellSize + cellSize / 2;
 
     ctx.save();
+    // 1) 캐릭터 뒤 컴팩트 발광 후광
+    ctx.beginPath();
+    ctx.arc(px, py, cellSize * 0.85, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(254, 240, 138, 0.48)";
+    ctx.shadowColor = "rgba(253, 224, 71, 1)";
+    ctx.shadowBlur = 10;
+    ctx.fill();
+
+    // 2) 을랑이 캐릭터 + 외곽 광채
     if (isImgLoaded) {
-      const pSize = cellSize * 1.75;
-      ctx.shadowColor = "rgba(253, 224, 71, 0.9)";
-      ctx.shadowBlur = 4;
+      const pSize = cellSize * 1.85;
+      ctx.shadowColor = "rgba(253, 224, 71, 1)";
+      ctx.shadowBlur = 8;
       ctx.drawImage(playerImg, px - pSize / 2, py - pSize / 2, pSize, pSize);
     } else {
       ctx.beginPath();
-      ctx.arc(px, py, cellSize * 0.55, 0, Math.PI * 2);
+      ctx.arc(px, py, cellSize * 0.65, 0, Math.PI * 2);
       ctx.fillStyle = "#fbbf24";
       ctx.fill();
     }
