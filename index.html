@@ -35,35 +35,51 @@
       background: #1e293b;
       border: 1px solid #334155;
       border-radius: 20px;
-      padding: 24px 20px;
+      padding: 22px 20px;
       box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
     }
     h1 {
       margin: 0 0 8px;
-      font-size: 1.5rem;
+      font-size: 1.45rem;
       text-align: center;
       color: #fbbf24;
     }
     .subtitle {
       text-align: center;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       color: #94a3b8;
-      margin-bottom: 20px;
+      margin-bottom: 14px;
       line-height: 1.4;
     }
+    .lobby-hero {
+      display: flex;
+      justify-content: center;
+      margin: 4px 0 16px;
+    }
+    .lobby-hero img {
+      width: 145px;
+      height: 145px;
+      object-fit: contain;
+      filter: drop-shadow(0 8px 16px rgba(251, 191, 36, 0.22));
+      animation: gentleFloat 2.4s ease-in-out infinite;
+    }
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
     .form-group {
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
     label {
       display: block;
       font-size: 0.85rem;
       color: #cbd5e1;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
       font-weight: 600;
     }
     input {
       width: 100%;
-      padding: 13px 14px;
+      padding: 12px 14px;
       border-radius: 12px;
       border: 1px solid #475569;
       background: #0f172a;
@@ -130,8 +146,8 @@
       color: #e2e8f0;
     }
     .badge-img {
-      width: 22px;
-      height: 22px;
+      width: 24px;
+      height: 24px;
       object-fit: contain;
     }
     .timer-box {
@@ -189,6 +205,73 @@
       transform: translateY(2px);
     }
 
+    /* 골인 축하 중앙 오버레이 */
+    .celebration-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      animation: fadeInBg 0.25s ease-out forwards;
+    }
+    @keyframes fadeInBg {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .celebration-stage {
+      position: relative;
+      width: 200px;
+      height: 200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: popAndJump 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    @keyframes popAndJump {
+      0% { transform: scale(0.25) translateY(60px); opacity: 0; }
+      65% { transform: scale(1.12) translateY(-10px); opacity: 1; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .celebration-eullang {
+      width: 180px;
+      height: 180px;
+      object-fit: contain;
+      filter: drop-shadow(0 0 22px rgba(251, 191, 36, 0.55));
+    }
+    .celebration-gift {
+      position: absolute;
+      bottom: 26px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 3.4rem;
+      line-height: 1;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.5));
+      animation: giftWiggle 0.55s ease-in-out infinite alternate;
+    }
+    @keyframes giftWiggle {
+      from { transform: translateX(-50%) rotate(-8deg) scale(1); }
+      to { transform: translateX(-50%) rotate(8deg) scale(1.08); }
+    }
+    .celebration-text {
+      margin-top: 12px;
+      font-size: 1.6rem;
+      font-weight: 900;
+      color: #fbbf24;
+      text-shadow: 0 2px 12px rgba(251, 191, 36, 0.45);
+      letter-spacing: 0.5px;
+    }
+    .celebration-sub {
+      margin-top: 6px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #34d399;
+    }
+
     /* 결과 및 랭킹 화면 */
     .result-time {
       font-size: 2.4rem;
@@ -240,8 +323,8 @@
     <h1 id="gameTitle">🎄 송년회 을랑이 미로 탈출 🎁</h1>
     <p class="subtitle">을랑이를 움직여 오른쪽 아래 황금 선물(🎁)에 도착하세요!<br>사회자가 알려주는 <b>시작 암호</b>를 입력하면 출발합니다.</p>
     
-    <div style="display:flex; justify-content:center; margin-bottom:15px;">
-      <img src="eullang.png" style="width:75px; height:75px; object-fit:contain;" alt="을랑이" />
+    <div class="lobby-hero">
+      <img src="eullang.png" alt="을랑이" />
     </div>
 
     <div class="form-group">
@@ -305,6 +388,16 @@
   </div>
 </div>
 
+<!-- 골인 시 중앙 세리머니 오버레이 -->
+<div id="celebrationOverlay" class="celebration-overlay hidden">
+  <div class="celebration-stage">
+    <img src="eullang.png" class="celebration-eullang" alt="선물 든 을랑이" />
+    <div class="celebration-gift">🎁</div>
+  </div>
+  <div class="celebration-text">✨ 선물 획득 성공! ✨</div>
+  <div class="celebration-sub" id="celebrationTime">0.00초</div>
+</div>
+
 <script>
   // ==========================================
   // [사회자 설정 영역]
@@ -319,7 +412,10 @@
   const playerImg = new Image();
   playerImg.src = "eullang.png";
   let isImgLoaded = false;
-  playerImg.onload = () => { isImgLoaded = true; };
+  playerImg.onload = () => {
+    isImgLoaded = true;
+    if (!gameScreen.classList.contains("hidden")) drawMaze();
+  };
 
   // 고정 시드 난수 생성기
   function mulberry32(a) {
@@ -381,6 +477,7 @@
   const lobbyScreen = document.getElementById("lobbyScreen");
   const gameScreen = document.getElementById("gameScreen");
   const resultScreen = document.getElementById("resultScreen");
+  const celebrationOverlay = document.getElementById("celebrationOverlay");
   const errorMsg = document.getElementById("errorMsg");
   const canvas = document.getElementById("mazeCanvas");
   const ctx = canvas.getContext("2d");
@@ -391,7 +488,7 @@
     const parsed = JSON.parse(savedRecord);
     userDept = parsed.dept;
     userName = parsed.name;
-    showResultScreen(parsed.elapsed, true);
+    showResultScreen(parsed.elapsed, true, null);
   }
 
   let titleTapCount = 0;
@@ -469,43 +566,35 @@
       }
     }
 
-    // 도착점 (황금 발광 원 + 선물)
+    // 도착점 (길을 가리지 않는 컴팩트한 발광 + 선물)
     const gx = goal.c * cellSize + cellSize / 2;
     const gy = goal.r * cellSize + cellSize / 2;
-    ctx.beginPath();
-    ctx.arc(gx, gy, cellSize * 1.0, 0, Math.PI * 2);
-    ctx.fillStyle = "rgba(251, 191, 36, 0.45)";
-    ctx.fill();
-
-    ctx.font = `${Math.max(10, Math.floor(cellSize * 1.2))}px sans-serif`;
+    ctx.save();
+    ctx.shadowColor = "rgba(251, 191, 36, 0.8)";
+    ctx.shadowBlur = 5;
+    ctx.font = `${Math.max(10, Math.floor(cellSize * 1.15))}px sans-serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText("🎁", gx, gy + 1);
+    ctx.restore();
 
-    // 플레이어 (을랑이 또는 이모지 대체)
+    // 플레이어 (을랑이 형태만 또렷하게 보이도록 최소 발광 효과 적용)
     const px = player.c * cellSize + cellSize / 2;
     const py = player.r * cellSize + cellSize / 2;
 
-    // 을랑이 발광 후광 효과
-    ctx.beginPath();
-    ctx.arc(px, py, cellSize * 1.1, 0, Math.PI * 2);
-    ctx.fillStyle = "rgba(254, 240, 138, 0.65)"; // 밝은 노란색 후광
-    ctx.fill();
-    ctx.lineWidth = 1.2;
-    ctx.strokeStyle = "#fbbf24";
-    ctx.stroke();
-
+    ctx.save();
     if (isImgLoaded) {
-      // 캐릭터가 43x43에서 너무 작지 않게 셀 크기의 약 2배로 렌더링
-      const pSize = cellSize * 2.0;
+      const pSize = cellSize * 1.75;
+      ctx.shadowColor = "rgba(253, 224, 71, 0.9)";
+      ctx.shadowBlur = 4;
       ctx.drawImage(playerImg, px - pSize / 2, py - pSize / 2, pSize, pSize);
     } else {
-      // 이미지 로드 전 대체 표식
       ctx.beginPath();
-      ctx.arc(px, py, cellSize * 0.75, 0, Math.PI * 2);
-      ctx.fillStyle = "#ef4444";
+      ctx.arc(px, py, cellSize * 0.55, 0, Math.PI * 2);
+      ctx.fillStyle = "#fbbf24";
       ctx.fill();
     }
+    ctx.restore();
   }
 
   function movePlayer(dir) {
@@ -540,10 +629,31 @@
       elapsed: finalElapsed
     }));
 
-    showResultScreen(finalElapsed, false);
+    // 세리머니 재생 동안 백그라운드에서 기록 먼저 전송
+    let uploadPromise = null;
+    if (SCRIPT_URL) {
+      uploadPromise = fetch(SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          dept: userDept,
+          name: userName,
+          elapsed: finalElapsed
+        })
+      }).then(() => true).catch(() => false);
+    }
+
+    // 화면 중앙에 선물 든 을랑이 세리머니 표시
+    document.getElementById("celebrationTime").textContent = `${finalElapsed}초`;
+    celebrationOverlay.classList.remove("hidden");
+
+    setTimeout(() => {
+      celebrationOverlay.classList.add("hidden");
+      showResultScreen(finalElapsed, false, uploadPromise);
+    }, 1800);
   }
 
-  async function showResultScreen(elapsed, alreadyDone) {
+  async function showResultScreen(elapsed, alreadyDone, uploadPromise) {
     lobbyScreen.classList.add("hidden");
     gameScreen.classList.add("hidden");
     resultScreen.classList.remove("hidden");
@@ -557,20 +667,10 @@
     }
 
     if (!alreadyDone) {
-      try {
-        await fetch(SCRIPT_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            dept: userDept,
-            name: userName,
-            elapsed: elapsed
-          })
-        });
-        statusEl.textContent = "✅ 기록이 랭킹 보드에 등록되었습니다!";
-      } catch (e) {
-        statusEl.textContent = "⚠️ 전송 지연 발생 - 아래 새로고침을 눌러 확인하세요.";
-      }
+      const ok = uploadPromise ? await uploadPromise : false;
+      statusEl.textContent = ok
+        ? "✅ 기록이 랭킹 보드에 등록되었습니다!"
+        : "⚠️ 전송 지연 발생 - 아래 새로고침을 눌러 확인하세요.";
     } else {
       statusEl.textContent = `이미 참여 완료된 기기입니다 (${userDept} ${userName})`;
     }
