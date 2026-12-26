@@ -321,7 +321,7 @@
   <!-- 1. 입장 대기 화면 -->
   <div id="lobbyScreen" class="card">
     <h1 id="gameTitle">🎄 송년회 을랑이 미로 탈출 🎁</h1>
-    <p class="subtitle">을랑이를 움직여 오른쪽 아래 황금 선물(🎁)에 도착하세요!<br>사회자가 알려주는 <b>시작 암호</b>를 입력하면 출발합니다.</p>
+    <p class="subtitle">을랑이를 움직여 황금 선물(🎁)에 도착하세요!<br>사회자가 알려주는 <b>시작 암호</b>를 입력하면 출발합니다.</p>
     
     <div class="lobby-hero">
       <img src="eullang.png" alt="을랑이" />
@@ -462,11 +462,47 @@
     return grid;
   }
 
-  const MAZE = generateHardMaze(MAZE_SIZE, MAZE_SEED);
-  const ROWS = MAZE.length;
-  const COLS = MAZE[0].length;
-  let player = { r: 1, c: 1 };
-  const goal = { r: ROWS - 2, c: COLS - 2 };
+  // 8방향 랜덤 변형 (시계방향 90° 회전 4종 × 좌우 반전 2종)
+  function transformMaze8Way(baseMaze, baseStart, baseGoal) {
+    const N = baseMaze.length;
+    const rot = Math.floor(Math.random() * 4);
+    const flip = Math.random() < 0.5;
+
+    const mapCoord = (r, c) => {
+      let nr = r, nc = c;
+      if (flip) nc = N - 1 - nc;
+      for (let i = 0; i < rot; i++) {
+        const tmp = nr;
+        nr = nc;
+        nc = N - 1 - tmp;
+      }
+      return { r: nr, c: nc };
+    };
+
+    const newMaze = Array.from({ length: N }, () => Array(N).fill(1));
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const { r: nr, c: nc } = mapCoord(r, c);
+        newMaze[nr][nc] = baseMaze[r][c];
+      }
+    }
+
+    return {
+      maze: newMaze,
+      start: mapCoord(baseStart.r, baseStart.c),
+      goal: mapCoord(baseGoal.r, baseGoal.c)
+    };
+  }
+
+  const BASE_MAZE = generateHardMaze(MAZE_SIZE, MAZE_SEED);
+  const ROWS = BASE_MAZE.length;
+  const COLS = BASE_MAZE[0].length;
+  const BASE_START = { r: 1, c: 1 };
+  const BASE_GOAL = { r: ROWS - 2, c: COLS - 2 };
+
+  let MAZE = BASE_MAZE;
+  let player = { ...BASE_START };
+  let goal = { ...BASE_GOAL };
 
   let startTime = 0;
   let timerInterval = null;
@@ -524,6 +560,12 @@
   });
 
   function startGame() {
+    // 시작할 때마다 8방향 중 하나로 랜덤 변형
+    const transformed = transformMaze8Way(BASE_MAZE, BASE_START, BASE_GOAL);
+    MAZE = transformed.maze;
+    player = { ...transformed.start };
+    goal = { ...transformed.goal };
+
     lobbyScreen.classList.add("hidden");
     gameScreen.classList.remove("hidden");
     document.getElementById("hudPlayer").textContent = `${userDept} · ${userName}`;
@@ -539,7 +581,6 @@
     canvas.height = displaySize * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    player = { r: 1, c: 1 };
     isCleared = false;
     drawMaze();
 
