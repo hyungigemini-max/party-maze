@@ -54,11 +54,11 @@
     .lobby-hero {
       display: flex;
       justify-content: center;
-      margin: 4px 0 16px;
+      margin: 4px 0 14px;
     }
     .lobby-hero img {
-      width: 145px;
-      height: 145px;
+      width: 125px;
+      height: 125px;
       object-fit: contain;
       filter: drop-shadow(0 8px 16px rgba(251, 191, 36, 0.22));
       animation: gentleFloat 2.4s ease-in-out infinite;
@@ -68,18 +68,18 @@
       50% { transform: translateY(-6px); }
     }
     .form-group {
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
     label {
       display: block;
       font-size: 0.85rem;
       color: #cbd5e1;
-      margin-bottom: 5px;
+      margin-bottom: 4px;
       font-weight: 600;
     }
     input {
       width: 100%;
-      padding: 12px 14px;
+      padding: 11px 14px;
       border-radius: 12px;
       border: 1px solid #475569;
       background: #0f172a;
@@ -94,10 +94,10 @@
     }
     .btn {
       width: 100%;
-      padding: 15px;
+      padding: 14px;
       border: none;
       border-radius: 14px;
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       font-weight: 700;
       cursor: pointer;
       transition: transform 0.1s;
@@ -108,29 +108,26 @@
     .btn-primary {
       background: linear-gradient(135deg, #f59e0b, #d97706);
       color: #0f172a;
-      margin-top: 8px;
+      margin-top: 6px;
     }
     .btn-secondary {
       background: #334155;
       color: #f8fafc;
       margin-top: 10px;
-      font-size: 0.95rem;
-      padding: 12px;
-    }
-    .btn-outline {
-      background: transparent;
-      border: 1px solid #475569;
-      color: #e2e8f0;
-      margin-top: 10px;
-      font-size: 0.95rem;
-      padding: 12px;
+      font-size: 0.92rem;
+      padding: 11px;
     }
     .error-msg {
       color: #f87171;
       font-size: 0.85rem;
       text-align: center;
-      margin-top: 10px;
-      min-height: 20px;
+      margin-top: 8px;
+      min-height: 18px;
+    }
+    .lobby-rank-section {
+      margin-top: 12px;
+      padding-top: 14px;
+      border-top: 1px solid #334155;
     }
 
     /* 게임 화면 */
@@ -299,86 +296,35 @@
       border-radius: 14px;
       padding: 12px;
       border: 1px solid #334155;
-      max-height: 260px;
+      max-height: 240px;
       overflow-y: auto;
     }
     .rank-title {
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 700;
       color: #fbbf24;
       margin-bottom: 8px;
       display: flex;
       justify-content: space-between;
+      align-items: center;
     }
     .rank-item {
       display: flex;
       justify-content: space-between;
-      padding: 8px 6px;
+      padding: 7px 6px;
       border-bottom: 1px solid #1e293b;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
     .rank-item:last-child { border-bottom: none; }
     .rank-medal { font-weight: 800; width: 36px; }
     .rank-name { flex: 1; }
     .rank-sec { font-weight: 700; color: #38bdf8; }
-
-    /* 실시간 랭킹 모달 (미완료 상태 조회용) */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.85);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
-      z-index: 950;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-    .modal-card {
-      width: 100%;
-      max-width: 420px;
-      background: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 20px;
-      padding: 20px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
-    }
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-    .modal-header h2 {
-      margin: 0;
-      font-size: 1.15rem;
-      color: #fbbf24;
-    }
-    .modal-close-icon {
-      background: transparent;
-      border: none;
-      color: #94a3b8;
-      font-size: 1.4rem;
-      cursor: pointer;
-      padding: 0 4px;
-      line-height: 1;
-    }
-    .modal-actions {
-      display: flex;
-      gap: 8px;
-      margin-top: 12px;
-    }
-    .modal-actions .btn {
-      margin-top: 0;
-      flex: 1;
-    }
   </style>
 </head>
 <body>
 
 <div class="container">
-  <!-- 1. 입장 대기 화면 -->
+  <!-- 1. 입장 대기 화면 (비밀번호 입력 + 실시간 랭킹 바로 표시) -->
   <div id="lobbyScreen" class="card">
     <h1 id="gameTitle">🎄 송년회 을랑이 미로 탈출 🎁</h1>
     <p class="subtitle">을랑이를 움직여 황금 선물(🎁)에 도착하세요!<br>사회자가 알려주는 <b>시작 암호</b>를 입력하면 출발합니다.</p>
@@ -401,8 +347,19 @@
     </div>
 
     <button class="btn btn-primary" id="startBtn">미로 탈출 시작!</button>
-    <button class="btn btn-outline" id="openRankModalBtn">🏆 실시간 랭킹 보기</button>
     <div class="error-msg" id="errorMsg"></div>
+
+    <!-- 게임 입장 전 바로 보이는 실시간 랭킹 -->
+    <div class="lobby-rank-section">
+      <div class="rank-box">
+        <div class="rank-title">
+          <span>🏆 실시간 TOP 10 랭킹</span>
+          <span style="font-size:0.78rem; color:#94a3b8;">소요시간순</span>
+        </div>
+        <div id="lobbyRankList">불러오는 중...</div>
+      </div>
+      <button class="btn btn-secondary" id="refreshLobbyRankBtn">🔄 순위 새로고침</button>
+    </div>
   </div>
 
   <!-- 2. 미로 게임 화면 -->
@@ -446,27 +403,6 @@
     </div>
 
     <button class="btn btn-secondary" id="refreshRankBtn">🔄 순위 새로고침</button>
-  </div>
-</div>
-
-<!-- 미완료 상태용 실시간 랭킹 팝업 모달 -->
-<div id="rankModal" class="modal-overlay hidden">
-  <div class="modal-card">
-    <div class="modal-header">
-      <h2>🏆 실시간 TOP 10 랭킹</h2>
-      <button class="modal-close-icon" id="closeRankModalIcon" aria-label="닫기">&times;</button>
-    </div>
-    <div class="rank-box">
-      <div class="rank-title">
-        <span>현재 순위 현황</span>
-        <span style="font-size:0.8rem; color:#94a3b8;">소요시간순</span>
-      </div>
-      <div id="modalRankList">불러오는 중...</div>
-    </div>
-    <div class="modal-actions">
-      <button class="btn btn-secondary" id="refreshModalRankBtn">🔄 새로고침</button>
-      <button class="btn btn-outline" id="closeRankModalBtn">닫기</button>
-    </div>
   </div>
 </div>
 
@@ -595,7 +531,6 @@
   const lobbyScreen = document.getElementById("lobbyScreen");
   const gameScreen = document.getElementById("gameScreen");
   const resultScreen = document.getElementById("resultScreen");
-  const rankModal = document.getElementById("rankModal");
   const celebrationOverlay = document.getElementById("celebrationOverlay");
   const errorMsg = document.getElementById("errorMsg");
   const canvas = document.getElementById("mazeCanvas");
@@ -608,6 +543,9 @@
     userDept = parsed.dept;
     userName = parsed.name;
     showResultScreen(parsed.elapsed, true, null);
+  } else {
+    // 입장 화면이 열리면 바로 실시간 랭킹 불러오기
+    loadRankings("lobbyRankList");
   }
 
   let titleTapCount = 0;
@@ -621,19 +559,6 @@
   }
   document.getElementById("gameTitle").addEventListener("click", handleSecretReset);
   document.getElementById("resultTitle").addEventListener("click", handleSecretReset);
-
-  // 입장 화면 실시간 랭킹 모달 열기/닫기
-  document.getElementById("openRankModalBtn").addEventListener("click", () => {
-    rankModal.classList.remove("hidden");
-    loadRankings("modalRankList");
-  });
-  const closeRankModal = () => rankModal.classList.add("hidden");
-  document.getElementById("closeRankModalBtn").addEventListener("click", closeRankModal);
-  document.getElementById("closeRankModalIcon").addEventListener("click", closeRankModal);
-  document.getElementById("refreshModalRankBtn").addEventListener("click", () => loadRankings("modalRankList"));
-  rankModal.addEventListener("click", (e) => {
-    if (e.target === rankModal) closeRankModal();
-  });
 
   document.getElementById("startBtn").addEventListener("click", () => {
     const dept = document.getElementById("deptInput").value.trim();
@@ -840,8 +765,10 @@
     rankListEl.innerHTML = "<div style='text-align:center;color:#94a3b8;padding:12px;'>순위 불러오는 중...</div>";
 
     try {
-      const res = await fetch(SCRIPT_URL);
-      const data = await res.json();
+      const sep = SCRIPT_URL.includes("?") ? "&" : "?";
+      const res = await fetch(`${SCRIPT_URL}${sep}t=${Date.now()}`, { cache: "no-store" });
+      const raw = await res.json();
+      const data = Array.isArray(raw) ? raw : (raw.data || raw.rankings || []);
 
       if (!data || data.length === 0) {
         rankListEl.innerHTML = "<div style='text-align:center;color:#94a3b8;padding:12px;'>아직 등록된 기록이 없습니다.</div>";
@@ -859,10 +786,11 @@
         `;
       }).join("");
     } catch (e) {
-      rankListEl.innerHTML = "<div style='text-align:center;color:#f87171;padding:12px;'>순위를 불러오지 못했습니다. 새로고침을 눌러주세요.</div>";
+      rankListEl.innerHTML = `<div style='text-align:center;color:#f87171;padding:12px;'>순위를 불러오지 못했습니다.<br><small>${e.message}</small></div>`;
     }
   }
 
+  document.getElementById("refreshLobbyRankBtn").addEventListener("click", () => loadRankings("lobbyRankList"));
   document.getElementById("refreshRankBtn").addEventListener("click", () => loadRankings("rankList"));
 
   // 방향키 터치
